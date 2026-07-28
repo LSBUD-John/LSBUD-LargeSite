@@ -2,42 +2,33 @@
 <html>
 <head>
 <meta charset="utf-8" />
-<title>LSBUD Large Site Hex Selection</title>
+<title>LSBUD LargeSites</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root {
-  --lsbud-navy: #08243a;
-  --lsbud-navy-soft: #102f49;
-  --lsbud-blue-dark: #061f35;
-  --lsbud-red-muted: #b85a60;
-
-  --text-main: #303141;
-  --text-muted: #687184;
-
-  --border: #e2e7ef;
-  --border-soft: #edf1f6;
-
-  --panel-bg: rgba(255,255,255,0.96);
-
-  --hex-stroke: #456273;
-  --hex-fill: #8eb4c7;
+  --lsbud-navy:#08243a;
+  --lsbud-navy-soft:#102f49;
+  --lsbud-blue-dark:#061f35;
+  --muted-red:#b85a60;
+  --text-main:#303141;
+  --text-muted:#687184;
+  --border:#e2e7ef;
+  --border-soft:#edf1f6;
+  --panel-bg:rgba(255,255,255,0.96);
 }
 
 body {
   margin:0;
-  font-family: Arial, Helvetica, sans-serif;
-  color: var(--text-main);
+  font-family:Arial, Helvetica, sans-serif;
+  color:var(--text-main);
   background:#fff;
 }
 
 #map {
   position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  bottom:0;
+  inset:0;
   width:100%;
   height:100vh;
 }
@@ -46,7 +37,7 @@ body {
   position:absolute;
   top:20px;
   right:20px;
-  width:330px;
+  width:350px;
   max-height:92vh;
   overflow-y:auto;
   padding:16px;
@@ -55,6 +46,57 @@ body {
   border-radius:12px;
   border:1px solid var(--border-soft);
   box-shadow:0 18px 42px rgba(15,23,42,0.10);
+}
+
+.brand-panel {
+  margin-bottom:16px;
+}
+
+.brand-title {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  line-height:1;
+  margin-bottom:4px;
+}
+
+.brand-lsbud {
+  font-size:34px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:#08243a;
+}
+
+.brand-lsbud .red {
+  color:#d71920;
+}
+
+.brand-product {
+  font-size:31px;
+  font-weight:400;
+  color:#5a5f66;
+}
+
+.brand-subtitle {
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:0.3px;
+  color:#08243a;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+.brand-description {
+  font-size:13px;
+  line-height:1.35;
+  color:#555f6f;
+  margin-bottom:12px;
+}
+
+.brand-rule {
+  height:2px;
+  background:#08243a;
+  margin-bottom:16px;
 }
 
 h3 {
@@ -136,11 +178,6 @@ button.saved {
   margin-top:12px;
 }
 
-.small {
-  font-size:12px;
-  color:var(--text-muted);
-}
-
 #modeStatus {
   font-size:13px;
   font-weight:700;
@@ -156,12 +193,10 @@ button.saved {
 
 #quoteStatus.success {
   color:#2f6f45;
-  font-weight:700;
 }
 
 #quoteStatus.warning {
   color:#b45309;
-  font-weight:700;
 }
 
 #retrieveLinkInput {
@@ -173,7 +208,7 @@ button.saved {
 }
 
 .leaflet-tile-pane {
-  filter: grayscale(95%) brightness(104%) contrast(82%) saturate(55%);
+  filter:grayscale(95%) brightness(104%) contrast(82%) saturate(55%);
   opacity:0.82;
 }
 
@@ -209,7 +244,17 @@ button.saved {
 
 <div id="panel">
 
-  <h3>Search</h3>
+  <div class="brand-panel">
+    <div class="brand-title">
+      <span class="brand-lsbud">LSB<span class="red">U</span>D</span>
+      <span class="brand-product">LargeSites</span>
+    </div>
+    <div class="brand-subtitle">Large Site Search &amp; Planning Hub</div>
+    <div class="brand-description">
+      Advanced polygon mapping that simplifies complex utility searches into manageable sections.
+    </div>
+    <div class="brand-rule"></div>
+  </div>
 
   <input id="searchBox" placeholder="Search address or Easting/Northing">
   <button id="findBtn">Find</button>
@@ -222,9 +267,9 @@ button.saved {
     <option value="100">100m</option>
   </select>
 
-  <button id="drawPolygonBtn">Draw Polygon</button>
-  <button id="drawLineBtn">Draw Line</button>
-  <button id="finishBtn" class="secondary">Finish Drawing</button>
+  <button id="drawPolygonBtn">Draw Site Area</button>
+  <button id="drawLineBtn">Draw Route / Corridor</button>
+  <button id="finishBtn" class="secondary">Finish Selection</button>
   <button id="clearBtn" class="danger">Clear</button>
 
   <div id="modeStatus">No drawing mode selected</div>
@@ -314,18 +359,18 @@ function initApp(){
     "+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +datum=OSGB36 +units=m +no_defs"
   );
 
-  const map = L.map('map').setView([52.48, -1.89], 13);
+  const map = L.map("map").setView([52.48, -1.89], 13);
   map.doubleClickZoom.disable();
 
-  map.createPane('hexPane');
-  map.getPane('hexPane').style.zIndex = 650;
+  map.createPane("hexPane");
+  map.getPane("hexPane").style.zIndex = 650;
 
-  map.createPane('labelPane');
-  map.getPane('labelPane').style.zIndex = 700;
+  map.createPane("labelPane");
+  map.getPane("labelPane").style.zIndex = 700;
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom:19,
-    attribution:'&copy; OpenStreetMap contributors | LSBUD'
+    attribution:"&copy; OpenStreetMap contributors | LSBUD"
   }).addTo(map);
 
   const panel = document.getElementById("panel");
@@ -439,14 +484,14 @@ function initApp(){
     if(drawMode === "polygon"){
       drawPolygonBtn.classList.add("activeDraw");
       modeStatus.style.display = "block";
-      modeStatus.innerText = "Polygon mode active — click points, then Finish Drawing.";
+      modeStatus.innerText = "Site area mode active — click points, then Finish Selection.";
       return;
     }
 
     if(drawMode === "line"){
       drawLineBtn.classList.add("activeDraw");
       modeStatus.style.display = "block";
-      modeStatus.innerText = "Line mode active — click points, then Finish Drawing.";
+      modeStatus.innerText = "Route / corridor mode active — click points, then Finish Selection.";
       return;
     }
 
@@ -483,7 +528,6 @@ function initApp(){
     hexLayers = [];
     hexLabelLayers = [];
     selectedHexes.clear();
-
     updateUI();
   }
 
@@ -531,10 +575,10 @@ function initApp(){
     const boundary = h3.h3ToGeoBoundary(hex, false);
 
     const layer = L.polygon(boundary.map(p => [p[0], p[1]]), {
-      pane:'hexPane',
-      color:'#456273',
+      pane:"hexPane",
+      color:"#456273",
       weight:0.4,
-      fillColor:'#8eb4c7',
+      fillColor:"#8eb4c7",
       fillOpacity:0.42
     }).addTo(map);
 
@@ -544,10 +588,10 @@ function initApp(){
     const labelText = String(tileNumber).padStart(3, "0");
 
     const label = L.marker([center[0], center[1]], {
-      pane:'labelPane',
+      pane:"labelPane",
       interactive:false,
       icon:L.divIcon({
-        className:'hex-label',
+        className:"hex-label",
         html:labelText,
         iconSize:[28,18],
         iconAnchor:[14,9]
@@ -559,10 +603,8 @@ function initApp(){
 
   function hexToTurfPolygon(hex){
     const boundary = h3.h3ToGeoBoundary(hex, false);
-
     const ring = boundary.map(p => [p[1], p[0]]);
     ring.push(ring[0]);
-
     return turf.polygon([ring]);
   }
 
@@ -576,7 +618,6 @@ function initApp(){
     });
 
     coords.push(coords[0]);
-
     return `POLYGON((${coords.join(", ")}))`;
   }
 
@@ -584,7 +625,7 @@ function initApp(){
     const candidates = new Set();
 
     const searchBuffer = turf.buffer(geo, EDGE_CANDIDATE_BUFFER_METRES, {
-      units:'meters'
+      units:"meters"
     });
 
     const bbox = turf.bbox(searchBuffer);
@@ -597,12 +638,7 @@ function initApp(){
       [bbox[0], bbox[1]]
     ]];
 
-    const hexes = h3.polyfill(
-      bboxPolygonCoords,
-      H3_RESOLUTION,
-      true
-    );
-
+    const hexes = h3.polyfill(bboxPolygonCoords, H3_RESOLUTION, true);
     hexes.forEach(h => candidates.add(h));
 
     return candidates;
@@ -641,14 +677,14 @@ function initApp(){
     const bufferValue = parseFloat(bufferSelect.value);
 
     const buffered = turf.buffer(lineGeo, bufferValue, {
-      units:'meters'
+      units:"meters"
     });
 
     bufferLayer = L.geoJSON(buffered, {
       style:{
-        color:'#b85a60',
+        color:"#b85a60",
         weight:2,
-        fillColor:'#b85a60',
+        fillColor:"#b85a60",
         fillOpacity:0.14
       }
     }).addTo(map);
@@ -678,15 +714,15 @@ function initApp(){
       if(currentPoints.length === 1){
         currentSketchLayer = L.circleMarker(currentPoints[0], {
           radius:5,
-          color:'#b85a60',
-          fillColor:'#b85a60',
+          color:"#b85a60",
+          fillColor:"#b85a60",
           fillOpacity:1
         }).addTo(map);
       }
 
       if(currentPoints.length > 1){
         currentSketchLayer = L.polyline(currentPoints, {
-          color:'#b85a60',
+          color:"#b85a60",
           weight:2
         }).addTo(map);
       }
@@ -696,17 +732,17 @@ function initApp(){
       if(currentPoints.length === 1){
         currentSketchLayer = L.circleMarker(currentPoints[0], {
           radius:5,
-          color:'#b85a60',
-          fillColor:'#b85a60',
+          color:"#b85a60",
+          fillColor:"#b85a60",
           fillOpacity:1
         }).addTo(map);
       }
 
       if(currentPoints.length > 1){
         currentSketchLayer = L.polygon(currentPoints, {
-          color:'#b85a60',
+          color:"#b85a60",
           weight:2,
-          fillColor:'#b85a60',
+          fillColor:"#b85a60",
           fillOpacity:0.10
         }).addTo(map);
       }
@@ -733,9 +769,9 @@ function initApp(){
       }
 
       drawnLayer = L.polygon(currentPoints, {
-        color:'#b85a60',
+        color:"#b85a60",
         weight:2,
-        fillColor:'#b85a60',
+        fillColor:"#b85a60",
         fillOpacity:0.10
       }).addTo(map);
 
@@ -770,7 +806,7 @@ function initApp(){
       }
 
       drawnLayer = L.polyline(currentPoints, {
-        color:'#b85a60',
+        color:"#b85a60",
         weight:2
       }).addTo(map);
 
@@ -778,7 +814,6 @@ function initApp(){
       const line = turf.lineString(coords);
 
       lastLineGeo = line;
-
       renderLineSelection(line);
     }
 
@@ -792,7 +827,15 @@ function initApp(){
 
     clearAll();
 
-    const decoded = decodeURIComponent(wkt).trim();
+    let decoded = wkt;
+
+    try {
+      decoded = decodeURIComponent(wkt);
+    } catch(e) {
+      decoded = wkt;
+    }
+
+    decoded = decoded.trim();
     const upper = decoded.toUpperCase();
 
     if(upper.startsWith("POLYGON")){
@@ -804,15 +847,13 @@ function initApp(){
 
       const latLngs = ringText.split(",").map(pair => {
         const parts = pair.trim().split(/\s+/).map(Number);
-        const lng = parts[0];
-        const lat = parts[1];
-        return L.latLng(lat, lng);
+        return L.latLng(parts[1], parts[0]);
       });
 
       drawnLayer = L.polygon(latLngs, {
-        color:'#b85a60',
+        color:"#b85a60",
         weight:2,
-        fillColor:'#b85a60',
+        fillColor:"#b85a60",
         fillOpacity:0.10
       }).addTo(map);
 
@@ -836,13 +877,11 @@ function initApp(){
 
       const latLngs = inner.split(",").map(pair => {
         const parts = pair.trim().split(/\s+/).map(Number);
-        const lng = parts[0];
-        const lat = parts[1];
-        return L.latLng(lat, lng);
+        return L.latLng(parts[1], parts[0]);
       });
 
       drawnLayer = L.polyline(latLngs, {
-        color:'#b85a60',
+        color:"#b85a60",
         weight:2
       }).addTo(map);
 
@@ -1140,9 +1179,9 @@ function initApp(){
     if(quote.geometryType === "polygon" && quote.geometry){
       drawnLayer = L.geoJSON(quote.geometry, {
         style:{
-          color:'#b85a60',
+          color:"#b85a60",
           weight:2,
-          fillColor:'#b85a60',
+          fillColor:"#b85a60",
           fillOpacity:0.10
         }
       }).addTo(map);
@@ -1154,7 +1193,7 @@ function initApp(){
     if(quote.geometryType === "line-buffer" && quote.lineGeometry){
       drawnLayer = L.geoJSON(quote.lineGeometry, {
         style:{
-          color:'#b85a60',
+          color:"#b85a60",
           weight:2
         }
       }).addTo(map);
@@ -1165,14 +1204,14 @@ function initApp(){
         bufferSelect.value = quote.bufferMeters;
 
         const buffered = turf.buffer(quote.lineGeometry, quote.bufferMeters, {
-          units:'meters'
+          units:"meters"
         });
 
         bufferLayer = L.geoJSON(buffered, {
           style:{
-            color:'#b85a60',
+            color:"#b85a60",
             weight:2,
-            fillColor:'#b85a60',
+            fillColor:"#b85a60",
             fillOpacity:0.14
           }
         }).addTo(map);
@@ -1316,7 +1355,7 @@ function initApp(){
     map.invalidateSize();
   }, 200);
 
-  console.log("LSBUD large site prototype initialised");
+  console.log("LSBUD LargeSites prototype initialised");
 }
 
 initApp();
