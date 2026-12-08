@@ -410,7 +410,89 @@ function initApp(){
   let lastLineGeo = null;
   let selectedGeometry = null;
   let currentQuote = null;
+async function loadGeoJsonGeometry(geojson){
 
+ clearAll();
+
+ let feature = geojson;
+
+ if(feature.type === "FeatureCollection"){
+
+  if(!feature.features.length){
+   alert("No geometry found in shapefile.");
+   return;
+  }
+
+  feature = feature.features[0];
+ }
+
+ const geometry =
+  feature.type === "Feature"
+   ? feature.geometry
+   : feature;
+
+ const featureGeo = {
+  type:"Feature",
+  properties:{},
+  geometry:geometry
+ };
+
+ if(
+  geometry.type === "Polygon" ||
+  geometry.type === "MultiPolygon"
+ ){
+
+  drawnLayer = L.geoJSON(featureGeo,{
+   style:{
+    color:"#b85a60",
+    weight:2,
+    fillColor:"#b85a60",
+    fillOpacity:0.10
+   }
+  }).addTo(map);
+
+  selectedGeometry = turf.feature(geometry);
+
+  updateSelectedArea(selectedGeometry);
+
+  selectIntersectingHexes(selectedGeometry);
+
+  map.fitBounds(
+   drawnLayer.getBounds(),
+   {padding:[40,40]}
+  );
+ }
+
+ else if(
+  geometry.type === "LineString" ||
+  geometry.type === "MultiLineString"
+ ){
+
+  drawnLayer = L.geoJSON(featureGeo,{
+   style:{
+    color:"#b85a60",
+    weight:2
+   }
+  }).addTo(map);
+
+  lastLineGeo = turf.feature(geometry);
+
+  renderLineSelection(lastLineGeo);
+
+  map.fitBounds(
+   drawnLayer.getBounds(),
+   {padding:[40,40]}
+  );
+ }
+
+ else{
+
+  alert(
+   "Only polygon and line shapefiles are supported."
+  );
+ }
+}
+  
   const tileCount = document.getElementById("tileCount");
   const quoteAmount = document.getElementById("quoteAmount");
   const selectedArea = document.getElementById("selectedArea");
