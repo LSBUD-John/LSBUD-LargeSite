@@ -238,6 +238,7 @@ button.saved {
 <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
 <script src="https://unpkg.com/h3-js@3.7.2/dist/h3-js.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
+<script src="https://unpkg.com/shpjs@latest/dist/shp.min.js"></script>
 </head>
 
 <body>
@@ -268,7 +269,24 @@ button.saved {
   </select>
 
   <button id="drawPolygonBtn">Draw Site Area</button>
-  <button id="drawLineBtn">Draw Route / Corridor</button>
+ <button id="drawLineBtn">Draw Route / Corridor</button>
+
+<input id="shapefileInput"
+       type="file"
+       accept=".zip">
+
+<div id="dropZone"
+     style="border:1px dashed #cbd5e1;
+            border-radius:10px;
+            padding:10px;
+            margin-bottom:8px;
+            text-align:center;
+            font-size:12px;
+            color:#687184;
+            background:#fafafa;">
+    Drop zipped shapefile (.zip) here
+</div>
+  
   <button id="finishBtn" class="secondary">Finish Selection</button>
   <button id="clearBtn" class="danger">Clear</button>
 
