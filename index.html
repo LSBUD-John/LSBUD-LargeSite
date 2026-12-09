@@ -1464,7 +1464,8 @@ if(!file){
 
   try{
 
-   const geojson = await shp(file);
+  const arrayBuffer = await file.arrayBuffer();
+const geojson = await shp(arrayBuffer); 
 
    console.log("GEOJSON", geojson);
 
@@ -1500,7 +1501,8 @@ dropZone.addEventListener(
 
   try{
 
-   const geojson = await shp(file);
+  const arrayBuffer = await file.arrayBuffer();
+const geojson = await shp(arrayBuffer); 
 
    console.log("GEOJSON", geojson);
 
