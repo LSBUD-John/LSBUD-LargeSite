@@ -273,7 +273,7 @@ button.saved {
 
 <input id="shapefileInput"
        type="file"
-       accept=".zip">
+       accept=".zip,.geojson,.json">
 
 <div id="dropZone"
      style="border:1px dashed #cbd5e1;
@@ -437,6 +437,16 @@ async function loadGeoJsonGeometry(geojson){
   geometry:geometry
  };
 
+if(file.name.toLowerCase().endsWith(".geojson") ||
+   file.name.toLowerCase().endsWith(".json")){
+
+   const text = await file.text();
+   const geojson = JSON.parse(text);
+
+   await loadGeoJsonGeometry(geojson);
+   return;
+}
+  
  if(
   geometry.type === "Polygon" ||
   geometry.type === "MultiPolygon"
