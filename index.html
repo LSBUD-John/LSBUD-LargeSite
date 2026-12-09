@@ -1441,7 +1441,76 @@ async function loadGeoJsonGeometry(geojson){
     downloadOneCallPayload();
   };
 
-  updateModeUI();
+  const shapefileInput =
+ document.getElementById("shapefileInput");
+
+const dropZone =
+ document.getElementById("dropZone");
+
+shapefileInput.addEventListener(
+ "change",
+ async function(e){
+
+  console.log("UPLOAD STARTED");
+
+  const file = e.target.files[0];
+
+  if(!file) return;
+
+  try{
+
+   const geojson = await shp(file);
+
+   console.log("GEOJSON", geojson);
+
+   await loadGeoJsonGeometry(geojson);
+
+  }catch(error){
+
+   console.error(error);
+
+   alert("Unable to read shapefile ZIP.");
+  }
+ }
+);
+
+dropZone.addEventListener(
+ "dragover",
+ function(e){
+  e.preventDefault();
+ }
+);
+
+dropZone.addEventListener(
+ "drop",
+ async function(e){
+
+  e.preventDefault();
+
+  console.log("DROP DETECTED");
+
+  const file = e.dataTransfer.files[0];
+
+  if(!file) return;
+
+  try{
+
+   const geojson = await shp(file);
+
+   console.log("GEOJSON", geojson);
+
+   await loadGeoJsonGeometry(geojson);
+
+  }catch(error){
+
+   console.error(error);
+
+   alert("Unable to read shapefile ZIP.");
+  }
+ }
+);
+
+    updateModeUI();
 
   const params = new URLSearchParams(window.location.search);
 
