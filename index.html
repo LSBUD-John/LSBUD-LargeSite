@@ -1455,7 +1455,12 @@ shapefileInput.addEventListener(
 
   const file = e.target.files[0];
 
-  if(!file) return;
+console.log("FILE", file);
+
+if(!file){
+ console.log("NO FILE");
+ return;
+}
 
   try{
 
